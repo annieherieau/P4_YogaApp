@@ -15,19 +15,35 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Objects;
 
+/** Expose la consultation des comptes et la suppression du compte de l’utilisateur connecté. */
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
+    /** Convertisseur des comptes vers les objets exposés par l’API. */
     private final UserMapper userMapper;
+    /** Service utilisé pour consulter et supprimer les comptes. */
     private final UserService userService;
 
 
+    /**
+     * Initialise le contrôleur des comptes.
+     *
+     * @param userService service de gestion des utilisateurs
+     * @param userMapper convertisseur de données d’utilisateur
+     */
     public UserController(UserService userService,
                           UserMapper userMapper) {
         this.userMapper = userMapper;
         this.userService = userService;
     }
 
+    /**
+     * Consulte un compte par son identifiant.
+     *
+     * @param id identifiant de l’utilisateur reçu dans le chemin de la requête
+     * @return réponse HTTP 200 contenant le compte, 404 s’il est introuvable ou 400 si
+     *     l’identifiant est invalide
+     */
     @GetMapping("/{id}")
     public ResponseEntity<?> findById(@PathVariable("id") String id) {
         try {
@@ -43,6 +59,14 @@ public class UserController {
         }
     }
 
+    /**
+     * Supprime un compte si son adresse e-mail correspond à l’identifiant de connexion de
+     * l’utilisateur authentifié.
+     *
+     * @param id identifiant du compte à supprimer
+     * @return réponse HTTP 200 après suppression, 404 si le compte est introuvable, 401 si les
+     *     identités diffèrent ou 400 si l’identifiant est invalide
+     */
     @DeleteMapping("{id}")
     public ResponseEntity<?> save(@PathVariable("id") String id) {
         try {

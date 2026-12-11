@@ -31,6 +31,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
+/** Représente une séance de yoga persistée, avec son enseignant et ses participants. */
 @Entity
 @Table(name = "sessions")
 @EntityListeners(AuditingEntityListener.class)
@@ -42,28 +43,34 @@ import java.util.List;
 @AllArgsConstructor
 @ToString
 public class Session {
+    /** Identifiant de la séance généré à l’insertion. */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Nom non blanc de la séance, limité à 50 caractères. */
     @NotBlank
     @Size(max = 50)
     @Column(nullable = false)
     private String name;
 
+    /** Date prévue de la séance, obligatoire. */
     @NotNull
     @Column(nullable = false)
     private Date date;
 
+    /** Description obligatoire de la séance, limitée à 2 500 caractères. */
     @NotNull
     @Size(max = 2500)
     @Column(nullable = false)
     private String description;
 
+    /** Enseignant associé à la séance par la colonne {@code teacher_id}. */
     @OneToOne
     @JoinColumn(name = "teacher_id", referencedColumnName = "id")
     private Teacher teacher;
 
+    /** Utilisateurs inscrits à la séance, chargés avec l’entité. */
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "PARTICIPATE",
@@ -71,10 +78,12 @@ public class Session {
             inverseJoinColumns = @JoinColumn(name = "user_id"))
     private List<User> users;
 
+    /** Date et heure de création, conservées lors des mises à jour. */
     @CreatedDate
     @Column(updatable = false, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime createdAt;
 
+    /** Date et heure de dernière mise à jour, renseignées par Hibernate. */
     @UpdateTimestamp
     @Column(columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime updatedAt;

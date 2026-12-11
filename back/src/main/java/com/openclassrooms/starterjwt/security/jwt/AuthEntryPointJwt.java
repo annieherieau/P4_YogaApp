@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+/** Déclare un composant Spring dont le corps ne contient aucun traitement actif. */
 @Slf4j
 @Component
 public class AuthEntryPointJwt { // implements AuthenticationEntryPoint

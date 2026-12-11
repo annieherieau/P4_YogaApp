@@ -11,19 +11,35 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** Expose la consultation des enseignants de yoga. */
 @RestController
 @RequestMapping("/api/teacher")
 public class TeacherController {
+    /** Convertisseur des enseignants vers les objets exposés par l’API. */
     private final TeacherMapper teacherMapper;
+    /** Service de consultation des enseignants. */
     private final TeacherService teacherService;
 
 
+    /**
+     * Initialise le contrôleur des enseignants.
+     *
+     * @param teacherService service de consultation
+     * @param teacherMapper convertisseur de données d’enseignant
+     */
     public TeacherController(TeacherService teacherService,
                              TeacherMapper teacherMapper) {
         this.teacherMapper = teacherMapper;
         this.teacherService = teacherService;
     }
 
+    /**
+     * Consulte un enseignant par son identifiant.
+     *
+     * @param id identifiant d’enseignant reçu dans le chemin de la requête
+     * @return réponse HTTP 200 contenant l’enseignant, 404 s’il est introuvable ou 400 si
+     *     l’identifiant est invalide
+     */
     @GetMapping("/{id}")
     public ResponseEntity<?> findById(@PathVariable("id") String id) {
         try {
@@ -39,6 +55,11 @@ public class TeacherController {
         }
     }
 
+    /**
+     * Liste les enseignants enregistrés.
+     *
+     * @return réponse HTTP 200 contenant la liste des enseignants convertis
+     */
     @GetMapping()
     public ResponseEntity<?> findAll() {
         List<Teacher> teachers = this.teacherService.findAll();

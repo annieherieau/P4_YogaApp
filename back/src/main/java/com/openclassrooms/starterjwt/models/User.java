@@ -26,6 +26,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/** Représente un compte utilisateur persisté, identifié par une adresse e-mail unique. */
 @Entity
 @Table(name = "users", uniqueConstraints = {
         @UniqueConstraint(columnNames = "email")
@@ -40,38 +41,49 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @ToString
 public class User {
+    /** Identifiant du compte généré à l’insertion. */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Adresse e-mail unique du compte, limitée à 50 caractères. */
     @NonNull
     @Size(max = 50)
     @Email
     @Column(nullable = false)
     private String email;
 
+    /** Nom de famille du titulaire, limité à 20 caractères. */
     @NonNull
     @Size(max = 20)
     @Column(nullable = false)
     private String lastName;
 
+    /** Prénom du titulaire, limité à 20 caractères. */
     @NonNull
     @Size(max = 20)
     @Column(nullable = false)
     private String firstName;
 
+    /**
+     * Valeur du mot de passe enregistrée en base, encodée lors de l’inscription et limitée à 120
+     * caractères.
+     */
     @NonNull
     @Size(max = 120)
     @Column(nullable = false)
     private String password;
 
+    /** Indique si le titulaire du compte est administrateur. */
     @NonNull
     private boolean admin;
 
+    /** Date et heure de création, conservées lors des mises à jour. */
     @CreatedDate
     @Column(updatable = false, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime createdAt;
 
+    /** Date et heure de dernière mise à jour, renseignées par Hibernate. */
     @UpdateTimestamp
     @Column(columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime updatedAt;

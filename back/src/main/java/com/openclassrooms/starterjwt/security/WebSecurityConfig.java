@@ -19,28 +19,53 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+/** Configure l’authentification Spring Security et le contrôle d’accès aux requêtes HTTP. */
 @Configuration
 @EnableWebSecurity
 public class WebSecurityConfig {
+    /** Service de chargement des comptes utilisé par le fournisseur d’authentification. */
     @Autowired
     private UserDetailsServiceImpl userDetailsService;
 
+    /**
+     * Obtient le gestionnaire d’authentification configuré par Spring Security.
+     *
+     * @param authConfig configuration d’authentification de Spring Security
+     * @return gestionnaire d’authentification
+     * @throws Exception si la configuration ne peut pas fournir le gestionnaire
+     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
         return authConfig.getAuthenticationManager();
     }
 
+    /**
+     * Crée le filtre chargé de traiter les jetons JWT entrants.
+     *
+     * @return filtre JWT
+     */
     @Bean
     public AuthTokenFilter authenticationJwtTokenFilter() {
         return new AuthTokenFilter();
     }
 
 
+    /**
+     * Crée l’encodeur BCrypt utilisé pour les mots de passe.
+     *
+     * @return encodeur BCrypt
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Configure un fournisseur d’authentification qui charge les utilisateurs et vérifie leur mot
+     * de passe avec BCrypt.
+     *
+     * @return fournisseur d’authentification configuré
+     */
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
@@ -49,6 +74,14 @@ public class WebSecurityConfig {
         return authProvider;
     }
 
+    /**
+     * Construit une chaîne sans session qui autorise les routes d’authentification et exige une
+     * authentification pour les autres requêtes.
+     *
+     * @param http constructeur de la configuration de sécurité HTTP
+     * @return chaîne de filtres configurée
+     * @throws Exception si la chaîne de sécurité ne peut pas être configurée ou construite
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http

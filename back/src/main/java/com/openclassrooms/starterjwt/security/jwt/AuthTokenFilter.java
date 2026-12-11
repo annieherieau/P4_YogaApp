@@ -18,13 +18,27 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/** Établit le contexte de sécurité à partir du jeton Bearer d’une requête HTTP. */
 public class AuthTokenFilter extends OncePerRequestFilter {
+    /** Journal utilisé pour signaler les erreurs lors de l’établissement de l’authentification. */
     private static final Logger logger = LoggerFactory.getLogger(AuthTokenFilter.class);
+    /** Composant qui valide le jeton et en lit le sujet. */
     @Autowired
     private JwtUtils jwtUtils;
+    /** Service qui charge le profil correspondant au sujet du jeton. */
     @Autowired
     private UserDetailsServiceImpl userDetailsService;
 
+    /**
+     * Tente d’authentifier la requête à partir de son jeton et transmet ensuite la requête à la
+     * chaîne de filtres. Toute exception levée durant la tentative est journalisée.
+     *
+     * @param request requête HTTP entrante
+     * @param response réponse HTTP transmise à la chaîne
+     * @param filterChain chaîne de filtres à poursuivre
+     * @throws ServletException si la chaîne de filtres signale une erreur de traitement
+     * @throws IOException si la chaîne de filtres rencontre une erreur d’entrée-sortie
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
@@ -50,6 +64,13 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
+    /**
+     * Extrait le contenu de l’en-tête {@code Authorization} après le préfixe {@code Bearer }.
+     *
+     * @param request requête dont l’en-tête est lu
+     * @return contenu situé après le préfixe, ou {@code null} si l’en-tête est absent ou ne porte
+     *     pas ce préfixe
+     */
     private String parseJwt(HttpServletRequest request) {
         String headerAuth = request.getHeader("Authorization");
 
