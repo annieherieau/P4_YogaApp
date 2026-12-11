@@ -51,15 +51,19 @@ public class SessionController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<?> findById(@PathVariable("id") String id) {
+        log.debug("Entrée dans SessionController::findById");
         try {
             Session session = this.sessionService.getById(Long.valueOf(id));
 
             if (session == null) {
+                log.debug("Séance introuvable");
                 return ResponseEntity.notFound().build();
             }
 
+            log.debug("Séance trouvée (séanceId={})", session.getId());
             return ResponseEntity.ok().body(this.sessionMapper.toDto(session));
         } catch (NumberFormatException e) {
+            log.debug("Consultation de séance refusée : identifiant invalide");
             return ResponseEntity.badRequest().build();
         }
     }
@@ -71,8 +75,10 @@ public class SessionController {
      */
     @GetMapping()
     public ResponseEntity<?> findAll() {
+        log.debug("Entrée dans SessionController::findAll");
         List<Session> sessions = this.sessionService.findAll();
 
+        log.debug("Séances chargées (nombre={})", sessions.size());
         return ResponseEntity.ok().body(this.sessionMapper.toDto(sessions));
     }
 
@@ -84,11 +90,11 @@ public class SessionController {
      */
     @PostMapping()
     public ResponseEntity<?> create(@Valid @RequestBody SessionDto sessionDto) {
-        log.info(sessionDto);
+        log.debug("Entrée dans SessionController::create");
 
         Session session = this.sessionService.create(this.sessionMapper.toEntity(sessionDto));
 
-        log.info(session);
+        log.info("Séance créée (séanceId={})", session.getId());
         return ResponseEntity.ok().body(this.sessionMapper.toDto(session));
     }
 
@@ -102,11 +108,14 @@ public class SessionController {
      */
     @PutMapping("{id}")
     public ResponseEntity<?> update(@PathVariable("id") String id, @Valid @RequestBody SessionDto sessionDto) {
+        log.debug("Entrée dans SessionController::update");
         try {
             Session session = this.sessionService.update(Long.parseLong(id), this.sessionMapper.toEntity(sessionDto));
 
+            log.info("Séance enregistrée (séanceId={})", session.getId());
             return ResponseEntity.ok().body(this.sessionMapper.toDto(session));
         } catch (NumberFormatException e) {
+            log.debug("Mise à jour de séance refusée : identifiant invalide");
             return ResponseEntity.badRequest().build();
         }
     }
@@ -120,16 +129,20 @@ public class SessionController {
      */
     @DeleteMapping("{id}")
     public ResponseEntity<?> save(@PathVariable("id") String id) {
+        log.debug("Entrée dans SessionController::save");
         try {
             Session session = this.sessionService.getById(Long.valueOf(id));
 
             if (session == null) {
+                log.debug("Suppression de séance refusée : séance introuvable");
                 return ResponseEntity.notFound().build();
             }
 
             this.sessionService.delete(Long.parseLong(id));
+            log.info("Séance supprimée (séanceId={})", session.getId());
             return ResponseEntity.ok().build();
         } catch (NumberFormatException e) {
+            log.debug("Suppression de séance refusée : identifiant invalide");
             return ResponseEntity.badRequest().build();
         }
     }
@@ -147,11 +160,13 @@ public class SessionController {
      */
     @PostMapping("{id}/participate/{userId}")
     public ResponseEntity<?> participate(@PathVariable("id") String id, @PathVariable("userId") String userId) {
+        log.debug("Entrée dans SessionController::participate");
         try {
             this.sessionService.participate(Long.parseLong(id), Long.parseLong(userId));
 
             return ResponseEntity.ok().build();
         } catch (NumberFormatException e) {
+            log.debug("Inscription à la séance refusée : identifiant invalide");
             return ResponseEntity.badRequest().build();
         }
     }
@@ -169,11 +184,13 @@ public class SessionController {
      */
     @DeleteMapping("{id}/participate/{userId}")
     public ResponseEntity<?> noLongerParticipate(@PathVariable("id") String id, @PathVariable("userId") String userId) {
+        log.debug("Entrée dans SessionController::noLongerParticipate");
         try {
             this.sessionService.noLongerParticipate(Long.parseLong(id), Long.parseLong(userId));
 
             return ResponseEntity.ok().build();
         } catch (NumberFormatException e) {
+            log.debug("Désinscription de la séance refusée : identifiant invalide");
             return ResponseEntity.badRequest().build();
         }
     }

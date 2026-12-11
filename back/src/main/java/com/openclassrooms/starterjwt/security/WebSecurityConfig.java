@@ -3,6 +3,7 @@ package com.openclassrooms.starterjwt.security;
 import com.openclassrooms.starterjwt.security.jwt.AuthTokenFilter;
 import com.openclassrooms.starterjwt.security.services.UserDetailsServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +20,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /** Configure l’authentification Spring Security et le contrôle d’accès aux requêtes HTTP. */
+@Slf4j
 @Configuration
 @EnableWebSecurity
 public class WebSecurityConfig {
@@ -35,6 +37,7 @@ public class WebSecurityConfig {
      */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
+        log.debug("Entrée dans WebSecurityConfig::authenticationManager");
         return authConfig.getAuthenticationManager();
     }
 
@@ -45,6 +48,7 @@ public class WebSecurityConfig {
      */
     @Bean
     public AuthTokenFilter authenticationJwtTokenFilter() {
+        log.debug("Entrée dans WebSecurityConfig::authenticationJwtTokenFilter");
         return new AuthTokenFilter();
     }
 
@@ -56,6 +60,7 @@ public class WebSecurityConfig {
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
+        log.debug("Entrée dans WebSecurityConfig::passwordEncoder");
         return new BCryptPasswordEncoder();
     }
 
@@ -67,9 +72,11 @@ public class WebSecurityConfig {
      */
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
+        log.debug("Entrée dans WebSecurityConfig::authenticationProvider");
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
         authProvider.setUserDetailsService(userDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder());
+        log.debug("Fournisseur d’authentification configuré");
         return authProvider;
     }
 
@@ -83,6 +90,7 @@ public class WebSecurityConfig {
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        log.debug("Entrée dans WebSecurityConfig::securityFilterChain");
         http
                 .cors(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
@@ -98,6 +106,7 @@ public class WebSecurityConfig {
                 .addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(exceptionHandling -> exceptionHandling.authenticationEntryPoint(
                         (request, response, exception) -> {
+                            log.debug("Requête refusée : authentification requise");
                             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, exception.getMessage());
                         }));
         return http.build();

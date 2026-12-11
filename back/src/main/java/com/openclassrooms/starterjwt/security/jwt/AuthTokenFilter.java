@@ -42,6 +42,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
+        logger.debug("Entrée dans AuthTokenFilter::doFilterInternal");
         try {
             String jwt = parseJwt(request);
             if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
@@ -56,9 +57,10 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+                logger.debug("Authentification JWT installée dans le contexte de sécurité");
             }
         } catch (Exception e) {
-            logger.error("Cannot set user authentication: {}", e);
+            logger.warn("Authentification JWT non installée (typeException={})", e.getClass().getSimpleName());
         }
 
         filterChain.doFilter(request, response);
@@ -72,12 +74,15 @@ public class AuthTokenFilter extends OncePerRequestFilter {
      *     pas ce préfixe
      */
     private String parseJwt(HttpServletRequest request) {
+        logger.debug("Entrée dans AuthTokenFilter::parseJwt");
         String headerAuth = request.getHeader("Authorization");
 
         if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
+            logger.debug("En-tête Bearer reconnu");
             return headerAuth.substring(7, headerAuth.length());
         }
 
+        logger.debug("En-tête Bearer absent ou non reconnu");
         return null;
     }
 }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -12,6 +13,7 @@ import java.util.HashSet;
 import java.util.Objects;
 
 /** Représente le profil utilisé par Spring Security pendant l’authentification. */
+@Slf4j
 @Builder
 @AllArgsConstructor
 @Getter
@@ -44,6 +46,7 @@ public class UserDetailsImpl implements UserDetails {
      * @return un nouvel ensemble vide
      */
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        log.debug("Entrée dans UserDetailsImpl::getAuthorities");
         return new HashSet<GrantedAuthority>();
     }
 
@@ -54,6 +57,7 @@ public class UserDetailsImpl implements UserDetails {
      */
     @Override
     public boolean isAccountNonExpired() {
+        log.debug("Entrée dans UserDetailsImpl::isAccountNonExpired");
         return true;
     }
 
@@ -64,6 +68,7 @@ public class UserDetailsImpl implements UserDetails {
      */
     @Override
     public boolean isAccountNonLocked() {
+        log.debug("Entrée dans UserDetailsImpl::isAccountNonLocked");
         return true;
     }
 
@@ -74,6 +79,7 @@ public class UserDetailsImpl implements UserDetails {
      */
     @Override
     public boolean isCredentialsNonExpired() {
+        log.debug("Entrée dans UserDetailsImpl::isCredentialsNonExpired");
         return true;
     }
 
@@ -84,6 +90,7 @@ public class UserDetailsImpl implements UserDetails {
      */
     @Override
     public boolean isEnabled() {
+        log.debug("Entrée dans UserDetailsImpl::isEnabled");
         return true;
     }
 
@@ -96,10 +103,15 @@ public class UserDetailsImpl implements UserDetails {
      */
     @Override
     public boolean equals(Object o) {
-        if (this == o)
+        log.debug("Entrée dans UserDetailsImpl::equals");
+        if (this == o) {
+            log.debug("Comparaison du profil de sécurité : même instance");
             return true;
-        if (o == null || getClass() != o.getClass())
+        }
+        if (o == null || getClass() != o.getClass()) {
+            log.debug("Comparaison du profil de sécurité : objet nul ou de type différent");
             return false;
+        }
         UserDetailsImpl user = (UserDetailsImpl) o;
         return Objects.equals(id, user.id);
     }

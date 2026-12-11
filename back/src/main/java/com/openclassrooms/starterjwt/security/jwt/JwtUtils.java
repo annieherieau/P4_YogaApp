@@ -34,6 +34,7 @@ public class JwtUtils {
      * @return jeton JWT signé
      */
     public String generateJwtToken(Authentication authentication) {
+        log.debug("Entrée dans JwtUtils::generateJwtToken");
 
         UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
 
@@ -54,6 +55,7 @@ public class JwtUtils {
      * @throws IllegalArgumentException si le jeton est nul, vide ou blanc
      */
     public String getUserNameFromJwtToken(String token) {
+        log.debug("Entrée dans JwtUtils::getUserNameFromJwtToken");
         return Jwts.parser().setSigningKey(jwtSecret).build().parseClaimsJws(token).getBody().getSubject();
     }
 
@@ -65,19 +67,21 @@ public class JwtUtils {
      *     invalide, un jeton mal formé, expiré, non pris en charge ou absent
      */
     public boolean validateJwtToken(String authToken) {
+        log.debug("Entrée dans JwtUtils::validateJwtToken");
         try {
             Jwts.parser().setSigningKey(jwtSecret).build().parseClaimsJws(authToken);
+            log.debug("JWT validé");
             return true;
         } catch (SignatureException e) {
-            log.error("Invalid JWT signature: {}", e.getMessage());
+            log.debug("JWT rejeté : signature invalide");
         } catch (MalformedJwtException e) {
-            log.error("Invalid JWT token: {}", e.getMessage());
+            log.debug("JWT rejeté : format invalide");
         } catch (ExpiredJwtException e) {
-            log.error("JWT token is expired: {}", e.getMessage());
+            log.debug("JWT rejeté : jeton expiré");
         } catch (UnsupportedJwtException e) {
-            log.error("JWT token is unsupported: {}", e.getMessage());
+            log.debug("JWT rejeté : jeton non pris en charge");
         } catch (IllegalArgumentException e) {
-            log.error("JWT claims string is empty: {}", e.getMessage());
+            log.debug("Validation du JWT impossible : argument invalide");
         }
         return false;
     }

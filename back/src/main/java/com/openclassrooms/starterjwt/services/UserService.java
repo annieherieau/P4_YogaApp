@@ -2,9 +2,11 @@ package com.openclassrooms.starterjwt.services;
 
 import com.openclassrooms.starterjwt.models.User;
 import com.openclassrooms.starterjwt.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /** Fournit les opérations de consultation et de suppression des comptes. */
+@Slf4j
 @Service
 public class UserService {
     /** Dépôt utilisé pour rechercher et supprimer les comptes. */
@@ -25,6 +27,7 @@ public class UserService {
      * @param id identifiant de l’utilisateur
      */
     public void delete(Long id) {
+        log.debug("Entrée dans UserService::delete");
         this.userRepository.deleteById(id);
     }
 
@@ -35,6 +38,7 @@ public class UserService {
      * @return utilisateur trouvé, ou {@code null} s’il est introuvable
      */
     public User findById(Long id) {
+        log.debug("Entrée dans UserService::findById");
         return this.userRepository.findById(id).orElse(null);
     }
 }
