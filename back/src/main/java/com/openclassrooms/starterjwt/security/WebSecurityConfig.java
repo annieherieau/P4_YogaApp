@@ -75,8 +75,8 @@ public class WebSecurityConfig {
     }
 
     /**
-     * Construit une chaîne sans session qui autorise les routes d’authentification et exige une
-     * authentification pour les autres requêtes.
+     * Construit une chaîne sans session qui autorise les routes d’authentification et de
+     * documentation, et exige une authentification pour les autres requêtes.
      *
      * @param http constructeur de la configuration de sécurité HTTP
      * @return chaîne de filtres configurée
@@ -92,6 +92,7 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         // No auth needed on :
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/swagger-config", "/openapi.yaml").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated()
                 )

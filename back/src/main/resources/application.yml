@@ -14,6 +14,12 @@ spring:
     show-sql: true
   application:
     name: back
+springdoc:
+  enable-default-api-docs: false
+  swagger-ui:
+    url: /openapi.yaml
+    validator-url: none
+
 logging:
   level:
     org:
