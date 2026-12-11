@@ -23,18 +23,18 @@ import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-
 import java.time.LocalDateTime;
 
-/** Représente un compte utilisateur persisté, identifié par une adresse e-mail unique. */
+/**
+ * Représente un compte utilisateur persisté, identifié par une adresse e-mail
+ * unique.
+ */
 @Entity
-@Table(name = "users", uniqueConstraints = {
-        @UniqueConstraint(columnNames = "email")
-})
+@Table(name = "users", uniqueConstraints = { @UniqueConstraint(columnNames = "email") })
 @Data
 @Accessors(chain = true)
 @EntityListeners(AuditingEntityListener.class)
-@EqualsAndHashCode(of = {"id"})
+@EqualsAndHashCode(of = { "id" })
 @Builder
 @NoArgsConstructor
 @RequiredArgsConstructor
@@ -66,8 +66,8 @@ public class User {
     private String firstName;
 
     /**
-     * Valeur du mot de passe enregistrée en base, encodée lors de l’inscription et limitée à 120
-     * caractères.
+     * Valeur du mot de passe enregistrée en base, encodée lors de l’inscription et
+     * limitée à 120 caractères.
      */
     @NonNull
     @Size(max = 120)
@@ -79,12 +79,12 @@ public class User {
 
     /** Date et heure de création, conservées lors des mises à jour. */
     @CreatedDate
-    @Column(updatable = false, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+    @Column(updatable = false, columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime createdAt;
 
     /** Date et heure de dernière mise à jour, renseignées par Hibernate. */
     @UpdateTimestamp
-    @Column(columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+    @Column(columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime updatedAt;
 
 }

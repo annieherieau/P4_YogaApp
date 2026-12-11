@@ -30,4 +30,4 @@ logging:
           filter:
             CommonsRequestLoggingFilter: info
     com:
-      openclassrooms: info
+      openclassrooms: debug
