@@ -35,7 +35,6 @@ public class UserDto {
     private String firstName;
 
     /** Indique si le compte a le statut d’administrateur. */
-    @NonNull
     private boolean admin;
 
     /** Mot de passe associé au compte, exclu des échanges JSON. */

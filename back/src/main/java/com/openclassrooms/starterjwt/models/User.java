@@ -75,7 +75,6 @@ public class User {
     private String password;
 
     /** Indique si le titulaire du compte est administrateur. */
-    @NonNull
     private boolean admin;
 
     /** Date et heure de création, conservées lors des mises à jour. */
