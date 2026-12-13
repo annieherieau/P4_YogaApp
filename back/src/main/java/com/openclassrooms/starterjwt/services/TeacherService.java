@@ -4,7 +4,6 @@ import com.openclassrooms.starterjwt.dto.TeacherDto;
 import com.openclassrooms.starterjwt.exception.BadRequestException;
 import com.openclassrooms.starterjwt.exception.NotFoundException;
 import com.openclassrooms.starterjwt.mapper.TeacherMapper;
-import com.openclassrooms.starterjwt.models.Teacher;
 import com.openclassrooms.starterjwt.repository.TeacherRepository;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -62,8 +61,9 @@ public class TeacherService {
         try {
             idL = Long.valueOf(id);
         } catch (Exception e) {
-            log.debug("Consultation d’enseignant refusée : identifiant invalide");
-            throw new BadRequestException("Identifiant Teacher invalide");
+            String message = "Identifiant Teacher invalide";
+            log.debug(message);
+            throw new BadRequestException(message);
         }
 
         return teacherRepository.findById(idL).map(teacherMapper::toDto)

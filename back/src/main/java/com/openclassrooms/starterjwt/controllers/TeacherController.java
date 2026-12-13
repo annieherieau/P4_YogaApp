@@ -43,8 +43,9 @@ public class TeacherController {
     @GetMapping("/{id}")
     public ResponseEntity<TeacherDto> findById(@PathVariable("id") String id) {
         log.debug("Entrée dans TeacherController::findById");
-        log.debug("Recherche de l'enseignant (id={})", id);
-        return ResponseEntity.ok().body(teacherService.findById(id));
+        TeacherDto response = teacherService.findById(id);
+        log.debug("Teacher récupéré (id={})", id);
+        return ResponseEntity.ok(response);
     }
 
     /**
@@ -55,9 +56,8 @@ public class TeacherController {
     @GetMapping()
     public ResponseEntity<List<TeacherDto>> findAll() {
         log.debug("Entrée dans TeacherController::findAll");
-        List<TeacherDto> teachers = teacherService.findAll();
-
-        log.debug("Enseignants chargés (nombre={})", teachers.size());
-        return ResponseEntity.ok().body(teachers);
+        List<TeacherDto> response = teacherService.findAll();
+        log.debug("Liste des Teachers chargés (nombre={})", response.size());
+        return ResponseEntity.ok().body(response);
     }
 }
