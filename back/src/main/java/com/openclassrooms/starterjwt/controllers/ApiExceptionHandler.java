@@ -28,8 +28,7 @@ public class ApiExceptionHandler {
    */
   @ExceptionHandler(NotFoundException.class)
   public ResponseEntity<MessageResponse> handleNotFound(NotFoundException exception) {
-    log.info("Entrée dans ApiExceptionHandler::handleUserNotFound");
-    log.debug("Ressource introuvable");
+    log.info("Entrée dans ApiExceptionHandler::handleNotFound");
     return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new MessageResponse(exception.getMessage()));
   }
 
@@ -41,8 +40,7 @@ public class ApiExceptionHandler {
    */
   @ExceptionHandler(BadRequestException.class)
   public ResponseEntity<MessageResponse> handleBadRequest(BadRequestException exception) {
-    log.info("Entrée dans ApiExceptionHandler.handleBadRequest");
-    log.debug("Bad Request");
+    log.info("Entrée dans ApiExceptionHandler::handleBadRequest");
     return ResponseEntity.badRequest().body(new MessageResponse(exception.getMessage()));
   }
 }
