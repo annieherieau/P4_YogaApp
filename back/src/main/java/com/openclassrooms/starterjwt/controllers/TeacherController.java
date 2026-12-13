@@ -1,8 +1,10 @@
 package com.openclassrooms.starterjwt.controllers;
 
-import com.openclassrooms.starterjwt.mapper.TeacherMapper;
-import com.openclassrooms.starterjwt.models.Teacher;
+import com.openclassrooms.starterjwt.dto.TeacherDto;
 import com.openclassrooms.starterjwt.services.TeacherService;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,24 +16,20 @@ import java.util.List;
 
 /** Expose la consultation des enseignants de yoga. */
 @Slf4j
+@Tag(name = "Teachers")
+@SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/api/teacher")
 public class TeacherController {
-    /** Convertisseur des enseignants vers les objets exposés par l’API. */
-    private final TeacherMapper teacherMapper;
     /** Service de consultation des enseignants. */
     private final TeacherService teacherService;
-
 
     /**
      * Initialise le contrôleur des enseignants.
      *
      * @param teacherService service de consultation
-     * @param teacherMapper convertisseur de données d’enseignant
      */
-    public TeacherController(TeacherService teacherService,
-                             TeacherMapper teacherMapper) {
-        this.teacherMapper = teacherMapper;
+    public TeacherController(TeacherService teacherService) {
         this.teacherService = teacherService;
     }
 
@@ -39,26 +37,14 @@ public class TeacherController {
      * Consulte un enseignant par son identifiant.
      *
      * @param id identifiant d’enseignant reçu dans le chemin de la requête
-     * @return réponse HTTP 200 contenant l’enseignant, 404 s’il est introuvable ou 400 si
-     *     l’identifiant est invalide
+     * @return réponse HTTP 200 contenant l’enseignant, 404 s’il est introuvable ou
+     *         400 si l’identifiant est invalide
      */
     @GetMapping("/{id}")
-    public ResponseEntity<?> findById(@PathVariable("id") String id) {
+    public ResponseEntity<TeacherDto> findById(@PathVariable("id") String id) {
         log.debug("Entrée dans TeacherController::findById");
-        try {
-            Teacher teacher = this.teacherService.findById(Long.valueOf(id));
-
-            if (teacher == null) {
-                log.debug("Enseignant introuvable");
-                return ResponseEntity.notFound().build();
-            }
-
-            log.debug("Enseignant trouvé (enseignantId={})", teacher.getId());
-            return ResponseEntity.ok().body(this.teacherMapper.toDto(teacher));
-        } catch (NumberFormatException e) {
-            log.debug("Consultation d’enseignant refusée : identifiant invalide");
-            return ResponseEntity.badRequest().build();
-        }
+        log.debug("Recherche de l'enseignant (id={})", id);
+        return ResponseEntity.ok().body(teacherService.findById(id));
     }
 
     /**
@@ -67,11 +53,11 @@ public class TeacherController {
      * @return réponse HTTP 200 contenant la liste des enseignants convertis
      */
     @GetMapping()
-    public ResponseEntity<?> findAll() {
+    public ResponseEntity<List<TeacherDto>> findAll() {
         log.debug("Entrée dans TeacherController::findAll");
-        List<Teacher> teachers = this.teacherService.findAll();
+        List<TeacherDto> teachers = teacherService.findAll();
 
         log.debug("Enseignants chargés (nombre={})", teachers.size());
-        return ResponseEntity.ok().body(this.teacherMapper.toDto(teachers));
+        return ResponseEntity.ok().body(teachers);
     }
 }
