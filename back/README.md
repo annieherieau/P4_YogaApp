@@ -42,7 +42,7 @@ Les traces logs devraient ressemblées à ceci :
 
  :: Spring Boot ::                (v3.5.5)
 
-[back] [           main] c.o.s.SpringBootSecurityJwtApplication   : Starting 
+[back] [           main] c.o.s.SpringBootSecurityJwtApplication   : Starting
 ```
 
 Sur Docker-Desktop, vous devriez voir apparaître un container MySQL qui correspond au projet.
@@ -89,11 +89,28 @@ La capture d'écran ci-dessous résume les étapes précédentes :
 
 ![2-docker-desktop-bdd](pictures/2-docker-desktop-bdd.png)
 
+## Tests et rapport de couverture
+
+```bash
+# exécutez les tests
+mvn test
+
+# générer les rapports de test
+mvn test jacoco:report
+
+# Consulter les rapports de tests
+open target/surefire-reports/
+
+# consulter la couverture des test
+open target/site/jacoco/index.html
+
+```
+
+- **Résultats des tests** — Maven Surefire écrit les rapports dans `back/target/surefire-reports/`.
+
 ## Ressources
 
 ### Javadoc
-
-La Javadoc décrit les classes et les membres des sources de production (`src/main/java`), y compris les membres privés.
 
 Depuis la racine du dépôt, avec le JDK 21, exécutez la commande suivante.
 
@@ -102,9 +119,9 @@ Depuis la racine du dépôt, avec le JDK 21, exécutez la commande suivante.
 mvn javadoc:javadoc
 # Classes de test
 mvn javadoc:test-javadoc
+# consulter la javadoc
+open target/reports/apidocs/index.html
 ```
-
-Ouvrez l’index généré dans `target/reports/apidocs/index.html`.
 
 ### Collection Postman
 
