@@ -1,17 +1,186 @@
 {
   "info": {
-    "_postman_id": "0c536538-a112-43ba-8d4c-b28c1e3d3472",
+    "_postman_id": "7465ef86-d78e-468f-a957-c54bc69235da",
     "name": "yoga",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "1183177"
+    "_exporter_id": "38393687"
   },
   "item": [
     {
       "name": "auth",
       "item": [
         {
-          "name": "login",
+          "name": "register Email existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bad request : Email already token\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400]);",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"lastName\": \"toto\",\n    \"firstName\": \"toto\",\n    \"email\": \"yoga@studio.com\",\n    \"password\": \"test!1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/auth/register",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login failed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"identifiants_invalides\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401]);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"yoga@studio.com\",\n    \"password\": \"test!123 4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/auth/login",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const body = JSON.parse(pm.request.body.raw);",
+                  "    const email = body.email;",
+                  "",
+                  "    pm.collectionVariables.set(\"newEmail\", email);",
+                  "}",
+                  "",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                  "});",
+                  "",
+                  "pm.test(\"Token is present in response\", function () {",
+                  "    pm.expect(pm.response.json().token).to.not.be.null;",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"lastName\": \"toto\",\n    \"firstName\": \"toto\",\n    \"email\": \"{{$randomEmail}}\",\n    \"password\": \"test!1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/auth/register",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set(\"yoga_jwt\", response.token);",
+                  "}",
+                  "",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"Token is present in the response\", function () {",
+                  "    pm.expect(pm.response.json().token).to.not.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [],
             "body": {
@@ -24,44 +193,13 @@
               }
             },
             "url": {
-              "raw": "localhost:8080/api/auth/login",
+              "raw": "{{base_url}}api/auth/login",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "auth",
                 "login"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "register",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"lastName\": \"toto\",\n    \"firstName\": \"toto\",\n    \"email\": \"toto3@toto.com\",\n    \"password\": \"test!1234\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "localhost:8080/api/auth/register",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "api",
-                "auth",
-                "register"
               ]
             }
           },
@@ -74,17 +212,28 @@
       "item": [
         {
           "name": "find all",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Successful GET request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "localhost:8080/api/teacher",
+              "raw": "{{base_url}}api/teacher",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "teacher"
               ]
             }
@@ -93,17 +242,28 @@
         },
         {
           "name": "find by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Successful GET request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "localhost:8080/api/teacher/:id",
+              "raw": "{{base_url}}api/teacher/:id",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "teacher",
                 ":id"
               ],
@@ -111,6 +271,80 @@
                 {
                   "key": "id",
                   "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "find by id introuvable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Teacher introuvable\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([404]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}api/teacher/:id",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "teacher",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "999"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "find by id Bad request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Teacher introuvable\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}api/teacher/:id",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "teacher",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "wrong"
                 }
               ]
             }
@@ -124,17 +358,28 @@
       "item": [
         {
           "name": "find all",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Successful GET request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "localhost:8080/api/session",
+              "raw": "{{base_url}}api/session",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "session"
               ]
             }
@@ -143,17 +388,28 @@
         },
         {
           "name": "find by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Successful GET request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "localhost:8080/api/session/:id",
+              "raw": "{{base_url}}api/session/:id",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "session",
                 ":id"
               ],
@@ -169,12 +425,30 @@
         },
         {
           "name": "create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains session ID\", function () {",
+                  "   pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"session 1\",\n    \"date\": \"2012-01-01\",\n    \"teacher_id\": 5,\n    \"users\": null,\n    \"description\": \"my description\"\n}",
+              "raw": "{\n    \"name\": \"session {{$randomWord}}\",\n    \"date\": \"2012-01-01\",\n    \"teacher_id\": 1,\n    \"users\": null,\n    \"description\": \"my description\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -182,13 +456,11 @@
               }
             },
             "url": {
-              "raw": "localhost:8080/api/session",
+              "raw": "{{base_url}}api/session",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "session"
               ]
             }
@@ -197,6 +469,25 @@
         },
         {
           "name": "update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = (parseInt)(pm.request.url.variables.get(\"id\"));",
+                  "",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains correct data\", function () {",
+                  "    pm.expect(pm.response.json().id).to.equal(id);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "PUT",
             "header": [],
@@ -210,13 +501,11 @@
               }
             },
             "url": {
-              "raw": "localhost:8080/api/session/:id",
+              "raw": "{{base_url}}api/session/:id",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "session",
                 ":id"
               ],
@@ -232,17 +521,31 @@
         },
         {
           "name": "delete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = (parseInt)(pm.request.url.variables.get(\"id\"));",
+                  "",
+                  "pm.test(\"Session deleted successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "localhost:8080/api/session/:id",
+              "raw": "{{base_url}}api/session/:id",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "session",
                 ":id"
               ],
@@ -258,17 +561,29 @@
         },
         {
           "name": "participe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "localhost:8080/api/session/:id/participate/:userId",
+              "raw": "{{base_url}}api/session/:id/participate/:userId",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "session",
                 ":id",
                 "participate",
@@ -289,18 +604,74 @@
           "response": []
         },
         {
+          "name": "participe User introuvable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}api/session/:id/participate/:userId",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "session",
+                ":id",
+                "participate",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                },
+                {
+                  "key": "userId",
+                  "value": "999"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "no longer participe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Participate deleted successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "localhost:8080/api/session/:id/participate/:userId",
+              "raw": "{{base_url}}api/session/:id/participate/:userId",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "session",
                 ":id",
                 "participate",
@@ -327,17 +698,28 @@
       "item": [
         {
           "name": "find by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Successful GET request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "localhost:8080/api/user/:id",
+              "raw": "{{base_url}}api/user/:id",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "user",
                 ":id"
               ],
@@ -353,24 +735,36 @@
         },
         {
           "name": "delete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"User deleted successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "localhost:8080/api/user/:id",
+              "raw": "{{base_url}}api/user/:id",
               "host": [
-                "localhost"
+                "{{base_url}}api"
               ],
-              "port": "8080",
               "path": [
-                "api",
                 "user",
                 ":id"
               ],
               "variable": [
                 {
                   "key": "id",
-                  "value": "1"
+                  "value": "2"
                 }
               ]
             }
@@ -385,7 +779,7 @@
     "bearer": [
       {
         "key": "token",
-        "value": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJ5b2dhQHN0dWRpby5jb20iLCJpYXQiOjE2NjE3ODg0OTEsImV4cCI6MTY2MTg3NDg5MX0.ZIxe_D9aSVixqeeosAsI8_724qETl-eqGU_CwSEsumdd2VC0nWh6xZR2c3cWprOwaAeCMtNHp4OQUOcXkkxfEg",
+        "value": "{{yoga_jwt}}",
         "type": "string"
       }
     ]
@@ -394,20 +788,34 @@
     {
       "listen": "prerequest",
       "script": {
-        "type": "text/javascript",
         "exec": [
           ""
-        ]
+        ],
+        "type": "text/javascript"
       }
     },
     {
       "listen": "test",
       "script": {
-        "type": "text/javascript",
         "exec": [
           ""
-        ]
+        ],
+        "type": "text/javascript"
       }
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_0se3",
+      "secret": true
+    },
+    {
+      "key": "yoga_jwt",
+      "secret": true
+    },
+    {
+      "key": "base_url",
+      "value": ""
     }
   ]
 }
